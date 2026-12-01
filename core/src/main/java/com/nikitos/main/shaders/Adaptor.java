@@ -27,6 +27,10 @@ public abstract class Adaptor {
         Adaptor.shaderData.add(shaderData);
     }
 
+    static void removeShaderData(ShaderData data) {
+        shaderData.remove(data);
+    }
+
     public static void updateShaderDataLocations() {
         Iterator<ShaderData> iterator = shaderData.iterator();
         while (iterator.hasNext()) {
@@ -43,6 +47,13 @@ public abstract class Adaptor {
     }
 
     public static void forwardData() {
+        // Counts are per program and must be reset even when the last light was
+        // removed; otherwise the previous uniform value survives shader.apply().
+        Adaptor active = Shader.getActiveShader().getAdaptor();
+        int pointCount = active.gl.glGetUniformLocation(active.programId, "pLightNum");
+        int sourceCount = active.gl.glGetUniformLocation(active.programId, "sLightNum");
+        if (pointCount != -1) active.gl.glUniform1i(pointCount, 0);
+        if (sourceCount != -1) active.gl.glUniform1i(sourceCount, 0);
         for (ShaderData e : shaderData) {
             e.forwardData();
         }

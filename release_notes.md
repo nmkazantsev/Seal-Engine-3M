@@ -1,3 +1,19 @@
+# Seal Engine 3-M Release v3.5.2 Notes
+
+- PBR-style material shaders accept up to eight point and eight cone sources,
+  using the existing light uniforms, distance attenuation and cosine cutoffs.
+- Explicit deletion of point/source lights unregisters forwarding and compacts
+  indices; light counts reset when the last source is removed.
+
+---
+
+# Seal Engine 3-M Release v3.5.1 Notes
+
+- Added `FrameBuffer.resize(width, height)` to resize color and depth storage in place on the render thread, preserving framebuffer and draw-buffer resources across surface changes.
+- Release artifacts and `Engine.getVersion()` report version 3.5.1.
+
+---
+
 # Seal Engine 3-M Release v3.5.0 Notes
 
 ## PBR-style Phong materials

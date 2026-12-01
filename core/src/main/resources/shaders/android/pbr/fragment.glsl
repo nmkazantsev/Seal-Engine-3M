@@ -21,9 +21,22 @@ uniform float roughness;
 uniform float ambientOcclusion;
 uniform vec3 viewPos;
 uniform int dLightNum;
+uniform int pLightNum;
+uniform int sLightNum;
 struct DirectionalLight { vec3 color; vec3 direction; float diffuse; float specular; };
 struct AmbientLight { vec3 color; };
+struct PointLight {
+    vec3 position; vec3 color; float constant; float linear; float quadratic;
+    float diffuse; float specular;
+};
+struct SpotLight {
+    vec3 position; vec3 direction; vec3 color;
+    float cutOff; float outerCutOff; float constant; float linear; float quadratic;
+    float diffuse; float specular;
+};
 uniform DirectionalLight dLights[4];
+uniform PointLight pLights[8];
+uniform SpotLight sLights[8];
 uniform AmbientLight aLight;
 out vec4 FragColor;
 void main() {
@@ -54,6 +67,41 @@ void main() {
             specular = pow(max(dot(normal, halfDirection), 0.0), exponent) * dLights[i].specular;
         }
         lighting += dLights[i].color * (diffuseColor * diffuse + specularColor * specular);
+    }
+    // The same attenuation and cone convention as the Phong light carriers.
+    // direction points from the spotlight toward the scene; cutoffs are cosines.
+    for (int i = 0; i < pLightNum && i < 8; i++) {
+        vec3 offset = pLights[i].position - FragPos;
+        float distanceToLight = length(offset);
+        vec3 lightDirection = offset / max(distanceToLight, 0.0001);
+        float normalLight = max(dot(normal, lightDirection), 0.0);
+        float specular = 0.0;
+        if (normalLight > 0.0) {
+            vec3 halfDirection = normalize(lightDirection + viewDirection);
+            specular = pow(max(dot(normal, halfDirection), 0.0), exponent) * pLights[i].specular;
+        }
+        float attenuation = 1.0 / max(pLights[i].constant + pLights[i].linear * distanceToLight
+            + pLights[i].quadratic * distanceToLight * distanceToLight, 0.0001);
+        lighting += pLights[i].color * (diffuseColor * normalLight * pLights[i].diffuse
+            + specularColor * specular) * attenuation;
+    }
+    for (int i = 0; i < sLightNum && i < 8; i++) {
+        vec3 offset = sLights[i].position - FragPos;
+        float distanceToLight = length(offset);
+        vec3 lightDirection = offset / max(distanceToLight, 0.0001);
+        float normalLight = max(dot(normal, lightDirection), 0.0);
+        float specular = 0.0;
+        if (normalLight > 0.0) {
+            vec3 halfDirection = normalize(lightDirection + viewDirection);
+            specular = pow(max(dot(normal, halfDirection), 0.0), exponent) * sLights[i].specular;
+        }
+        float attenuation = 1.0 / max(sLights[i].constant + sLights[i].linear * distanceToLight
+            + sLights[i].quadratic * distanceToLight * distanceToLight, 0.0001);
+        float theta = dot(-lightDirection, normalize(sLights[i].direction));
+        float cone = clamp((theta - sLights[i].outerCutOff)
+            / max(sLights[i].cutOff - sLights[i].outerCutOff, 0.0001), 0.0, 1.0);
+        lighting += sLights[i].color * (diffuseColor * normalLight * sLights[i].diffuse
+            + specularColor * specular) * attenuation * cone;
     }
     FragColor = vec4(lighting, baseColorSample.a);
 }

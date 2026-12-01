@@ -23,6 +23,23 @@ class CoreRendererCaptureTest {
     Path tempDir;
 
     @Test
+    void framebufferResizePreservesAttachmentsAndUpdatesDimensions() {
+        TestPlatformBridge platform = new TestPlatformBridge(tempDir);
+        Engine engine = new Engine(platform, new LauncherParams().setStartPage(ignored -> new TestPage()));
+        new CoreRenderer(2, 2, engine);
+        com.nikitos.main.frameBuffers.FrameBuffer buffer = new com.nikitos.main.frameBuffers.FrameBuffer(2, 2, null);
+        int texture = buffer.getTexture(), depth = buffer.getDepth(), framebuffer = buffer.getFrameBuffer();
+        buffer.resize(8, 6);
+        assertEquals(8, buffer.getWidth());
+        assertEquals(6, buffer.getHeight());
+        assertEquals(texture, buffer.getTexture());
+        assertEquals(depth, buffer.getDepth());
+        assertEquals(framebuffer, buffer.getFrameBuffer());
+        assertThrows(IllegalArgumentException.class, () -> buffer.resize(0, 1));
+        assertEquals(8, buffer.getWidth());
+    }
+
+    @Test
     void drawWritesPngAndJsonCapture() throws Exception {
         TestPlatformBridge platformBridge = new TestPlatformBridge(tempDir);
         LauncherParams launcherParams = new LauncherParams().setStartPage(ignored -> new TestPage());

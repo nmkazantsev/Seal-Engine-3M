@@ -26,6 +26,15 @@ class PBRShaderResourceTest {
         assertTrue(desktopFragment.contains("roughnessMap"));
         assertTrue(desktopFragment.contains("aoMap"));
         assertTrue(desktopFragment.contains("normalMap"));
+        for (String fragment : List.of(desktopFragment, androidFragment)) {
+            assertTrue(fragment.contains("uniform PointLight pLights[8]"));
+            assertTrue(fragment.contains("uniform SpotLight sLights[8]"));
+            assertTrue(fragment.contains("i < pLightNum && i < 8"));
+            assertTrue(fragment.contains("i < sLightNum && i < 8"));
+            assertTrue(fragment.contains("dot(-lightDirection, normalize(sLights[i].direction))"));
+            assertTrue(fragment.contains("sLights[i].outerCutOff"));
+            assertTrue(fragment.contains("pLights[i].quadratic * distanceToLight * distanceToLight"));
+        }
     }
 
     private static String read(String resource) throws IOException {

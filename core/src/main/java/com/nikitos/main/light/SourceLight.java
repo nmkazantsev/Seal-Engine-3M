@@ -32,10 +32,8 @@ public class SourceLight extends ShaderData {
 
     //always use before apply shader
     public void deleteLight() {
-        sourceLights.remove(index);
-        for (int i = 0; i < sourceLights.size(); i++) {
-            sourceLights.get(i).get().index = i; //locations will be updated when apply shader
-        }
+        unregister();
+        delete();
     }
 
     @Override
@@ -72,5 +70,9 @@ public class SourceLight extends ShaderData {
     @Override
     protected void delete() {
         sourceLights.remove(thisRef);
+        for (int i = 0; i < sourceLights.size(); i++) {
+            SourceLight light = sourceLights.get(i).get();
+            if (light != null) light.index = i;
+        }
     }
 }
