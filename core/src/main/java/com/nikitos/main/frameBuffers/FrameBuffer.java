@@ -140,6 +140,28 @@ public class FrameBuffer extends VRAMobject {
         return texture;
     }
 
+    /** Resizes the color and depth storage while retaining the framebuffer and draw buffers.
+     * Must be called on the render thread with a current GL context.
+     */
+    public void resize(int width, int height) {
+        if (width <= 0 || height <= 0) {
+            throw new IllegalArgumentException("Framebuffer dimensions must be positive");
+        }
+        if (w == width && h == height) {
+            return;
+        }
+        gl.glActiveTexture(glc.GL_TEXTURE0());
+        gl.glBindTexture(glc.GL_TEXTURE_2D(), texture);
+        gl.glTexImage2D(glc.GL_TEXTURE_2D(), 0, glc.GL_RGBA16F(), width, height, 0,
+                glc.GL_RGBA(), glc.GL_FLOAT(), null);
+        gl.glBindTexture(glc.GL_TEXTURE_2D(), 0);
+        gl.bindRenderbuffer(glc.GL_RENDERBUFFER(), depth);
+        gl.renderbufferStorage(glc.GL_RENDERBUFFER(), glc.GL_DEPTH_COMPONENT32(), width, height);
+        gl.bindRenderbuffer(glc.GL_RENDERBUFFER(), 0);
+        w = width;
+        h = height;
+    }
+
     public void setH(int h) {
         this.h = h;
     }

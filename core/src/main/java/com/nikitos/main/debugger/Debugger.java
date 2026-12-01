@@ -44,9 +44,9 @@ public class Debugger {
     private static TouchProcessor mainTP;
     private static TouchProcessor openMenuTP;
     //menu rendering
-    private final static float shift = 300 * Utils.getKx();
+    private final static float shift = 100 * Utils.getKx();
     private final static float enter = 75 * Utils.getKx();
-    private final static int maxNum = 5;
+    private final static int maxNum = 4;
     private static DebugValueFloat selectedValue = null;
     private static int totalValues = 0;
     private static boolean redrawNeeded = true;
@@ -102,11 +102,11 @@ public class Debugger {
                     }
                     if (selectedValue == null) {
                         //processing menu
-                        if (ty > shift && ty < shift + (maxNum + 1) * enter) {
+                        if (ty > shift && ty < shift + (maxNum ) * enter) {
                             //select value zone
-                            ty -= shift;
+                            ty -= shift ;
                             int number = (int) ty / (int) enter;
-                            number += (page - 1) * maxNum;
+                            number += (page-1) * maxNum;
                             if (number >= 0 && number < totalValues) {
                                 selectedValue = debugList.get(number);//choose value
                                 mainTP.terminate();//not for process slider in this touch
@@ -140,8 +140,8 @@ public class Debugger {
         debuggerPage = new SimplePolygon(drawMianPage, true, 0, null);
         FileUtils fileUtils = new FileUtils();
         shader = new Shader(
-             "vertex_shader_engine.glsl",
-               "fragment_shader_engine.glsl",
+                "vertex_shader_engine.glsl",
+                "fragment_shader_engine.glsl",
                 null, new MainShaderAdaptor());
         fpsPolygon = new SimplePolygon(redrawFps, true, 0, null);
         matrix = resetTranslateMatrix(matrix);
@@ -248,7 +248,7 @@ public class Debugger {
     }
 
     private static final Function<List<Object>, PImage> drawMianPage = objects -> {
-        float k = 0.5f;
+        float k = 1f;
         if (CoreRenderer.engine.getPlatform() == Platform.MOBILE) {
             k = 1;
         }
@@ -270,7 +270,7 @@ public class Debugger {
         image.textAlign(CENTER);
         if (selectedValue == null) {
             for (int i = (int) max(0, (page - 1) * maxNum); i < min(page * maxNum, totalValues); i++) {
-                image.text(debugList.get(i).name + ": " + debugList.get(i).value, x / 2 * k, (shift + enter * (i - page + 1)) * k);
+                image.text(debugList.get(i).name + ": " + debugList.get(i).value, x / 2 * k, (shift + enter * (i - (page-1) * maxNum)) * k);
             }
         } else {
             image.textAlign(CENTER);

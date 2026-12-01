@@ -26,6 +26,11 @@ public abstract class ShaderData {
 
     protected abstract void forwardData();
 
+    /** Stop forwarding an explicitly removed page-owned value. */
+    protected final void unregister() {
+        Adaptor.removeShaderData(this);
+    }
+
     public void forwardNow() {
         this.getLocations(Shader.getActiveShader().getAdaptor().programId);
         this.forwardData();

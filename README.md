@@ -16,7 +16,7 @@ Android: https://github.com/nmkazantsev/Demo-app
 
 ## Введение
 
-Данный документ описывает основные классы и методы игрового движка **Seal Engine 3-M** (версия 3.4.0). Движок предназначен для создания 2D и 3D игр с использованием OpenGL. Архитектура построена вокруг страниц (`GamePageClass`), камеры, шейдеров, вершинных объектов и разделённого цикла `update/render`.
+Данный документ описывает основные классы и методы игрового движка **Seal Engine 3-M** (версия 3.5.2). Движок предназначен для создания 2D и 3D игр с использованием OpenGL. Архитектура построена вокруг страниц (`GamePageClass`), камеры, шейдеров, вершинных объектов и разделённого цикла `update/render`.
 
 Документ сгруппирован по функциональным разделам. Для каждого класса приведено краткое описание и список публичных методов, которые могут быть полезны разработчику.
 
@@ -54,22 +54,24 @@ Android-варианты должны соответствовать испол�
 
 Миграция со старого layout: переместите каждый одиночный `.glsl` из корня ресурсов в обе папки, сохраните одно и то же относительное имя, затем адаптируйте только GLSL dialect/version под платформу. Java call sites оставьте с прежними логическими именами.
 
+Начиная с v3.5.0 включён отдельный расширенный Phong-шейдер для материалов с картами: `pbr/vertex.glsl` и `pbr/fragment.glsl`. Используйте `PBRShaderAdaptor` и `Shape.setPBRMaterial(...)`; доступные карты BaseColor, Normal, Metallic, Roughness и AO могут разделяться одним `PBRMaterial`. Отсутствующие карты отключаются и используют скалярные defaults. Roughness управляет шириной Phong-блика, Metallic — его цветом и долей diffuse, AO ослабляет ambient. Для вырожденных UV-граней движок строит устойчивый касательный базис для normal map. Legacy shader для обычных Shape не меняется.
+
 ## Сборка release JAR
 
-Одна команда собирает три runtime JAR версии 3.4.0:
+Одна команда собирает три runtime JAR версии 3.5.2:
 
 ```bash
 ./gradlew clean releaseJars
 ```
 
-Результаты: `core/build/libs/core-3.4.0.jar`, `android/build/libs/android-3.4.0.jar` и `desktop/build/libs/desktop-3.4.0.jar`. Android build также сохраняет versioned AAR `android/build/libs/android-3.4.0.aar` как дополнительный artifact.
+Результаты: `core/build/libs/core-3.5.2.jar`, `android/build/libs/android-3.5.2.jar` и `desktop/build/libs/desktop-3.5.2.jar`. Android build также сохраняет versioned AAR `android/build/libs/android-3.5.2.aar` как дополнительный artifact.
 
 ---
 
 ## руководство по созданию страницы движка
 1. создать имплементацию ``GamePageClass``.
-2. В конструкторе (или заранее) загружать тяжелые объекты, такие, как меши и картинки, а также шейдеры и шрифты.
-3. в onSurfaceChanged пересоздавать камеру, frame buffers и другие объекты, которые прямо или косвенно зависят от разрешения экрана. 
+2. В конструкторе (или заранее) загружать тяжелые объекты, такие, как меши и картинки, а также шейдеры и шрифты. FrameBuffer можно создать с текущим размером поверхности, если страница создаётся при готовом GL-контексте и известных размерах.
+3. в onSurfaceChanged пересоздавать камеру, изменять размер frame buffers через `resize` и обновлять другие объекты, которые прямо или косвенно зависят от разрешения экрана.
 4. в `update(float dtMillis)` изменять игровое состояние, таймеры и ввод; в `render()` подключать шейдер, матрицу проекции и камеру и отрисовывать сцену.
 5. в целях адаптации, обработчик касаний не должен ни где кешировать границы, они должны вычисляться динамически, чтобы изменение размеров экрана не повлияло на его работу.
 6. рекомендуется разделять контекст на страницы и избегать использования статических объектов, так как неаккуратное обращение с ними спровоцирует утечку видеопамяти. Для их удаления не забывать запускать метод очисти видеопамяти.
@@ -80,7 +82,7 @@ Android-варианты должны соответствовать испол�
 Главный класс движка. Управляет жизненным циклом, переключением страниц, FPS.
 
 **Публичные методы:**
-- `static String getVersion()` – возвращает версию движка (для этого release — "v3.4.0").
+- `static String getVersion()` – возвращает версию движка (для этого release — "v3.5.2").
 - `void startNewPage(GamePageClass newPage)` – переключает текущую игровую страницу. Старая страница удаляется сборщиком мусора.
 - `long pageMillis()` – возвращает время в миллисекундах с момента загрузки текущей страницы.
 - `EngineRunState getRunState()` – возвращает `RUNNING`, `SIMULATION_PAUSED`, `RENDERING_SUSPENDED` или `CLOSED`.
@@ -454,11 +456,24 @@ img.text("Hello, World!", 100, 100);
 
 **Публичные методы:**
 - `void addNormalMap(String normalMapFileName)` – добавляет карту нормалей для модели.
+- `void setPBRMaterial(PBRMaterial material)` / `PBRMaterial getPBRMaterial()` – задаёт материал для `PBRShaderAdaptor`.
 - `void prepareAndDraw()` – отрисовывает модель с текущей матрицей трансформации (должна быть задана через `Matrix.applyMatrix`).
 - `void redrawNow()` – принудительно перезагружает текстуру.
 - `void onRedrawSetup()`, `void setRedrawNeeded(boolean redrawNeeded)`, `boolean isRedrawNeeded()` – управление перезагрузкой.
 - `void delete()` – удаляет ресурсы.
 - Статический метод `static void loadFacesAsync(String fileName, Function<PreLoadedMesh, Void> callback)` – асинхронная загрузка OBJ.
+
+### PBR-style Phong материал
+
+Для отдельного PBR прохода используйте `PBRShaderAdaptor` и логические пути `pbr/vertex.glsl`, `pbr/fragment.glsl`. Он наследует пятиканальную загрузку вершин из `LightShaderAdaptor`. `PBRMaterial` принимает optional пути BaseColor, Normal, Metallic, Roughness и AO; отсутствующие карты используют скалярные значения материала. Если карта BaseColor не задана, используется обычная текстура Shape. Текущая реализация — расширенный Phong: normal map меняет нормаль, roughness управляет шириной блика, metallic — его цветом и долей diffuse, AO приглушает ambient. Для UV-треугольников с нулевой площадью касательный базис выбирается по нормали поверхности, чтобы не передавать `NaN` в шейдер. Alpha BaseColor передаётся в цвет фрагмента; вызывающий код отвечает за включение blending и сортировку прозрачных Shape. Материал можно разделять между несколькими Shape, чтобы карты загружались один раз. Данные меша сохраняются для переключения между legacy и PBR адаптерами и пересоздания GPU-буферов после потери контекста. Обычный `Shape` и legacy shader продолжают работать без изменений.
+
+PBR shader also accepts up to eight `PointLight` and eight `SourceLight`
+instances. A source direction points from the source into the lit cone;
+`cutOff` and `outerCutOff` are cosines of the inner and outer cone angles,
+with `cutOff > outerCutOff`. The existing constant/linear/quadratic
+attenuation applies to diffuse and specular contributions. AO continues to
+affect ambient only. Call `deleteLight()` before the next shader application
+when a light is removed; repeated deletion is safe for point and source lights.
 
 ### Polygon
 Класс для создания простого прямоугольного полигона (два треугольника) с динамически генерируемой текстурой (через `Function`).
@@ -985,6 +1000,7 @@ Mouse control exposed through `Engine` and implemented only on desktop.
 **Публичные методы:**
 - `void drawTexture(PVector a, PVector b, PVector d)` – отрисовывает содержимое буфера как текстуру на прямоугольник.
 - `int getFrameBuffer()`, `int getDepth()`, `int getTexture()`, `int getWidth()`, `int getHeight()`
+- `void resize(int width, int height)` – меняет размер color/depth storage на render thread, сохраняя framebuffer, текстуру и draw buffers; оба размера должны быть положительными. GL texture unit 0 и renderbuffer после вызова отвязаны.
 - `void apply()` – активирует этот буфер для рендеринга.
 - `void connectDefaultFrameBuffer()` – переключает обратно на экранный буфер.
 - `void delete()`
