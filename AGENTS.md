@@ -6,6 +6,8 @@ This repository uses Seal Engine 3-M. Read this file before doing any work.
 
 Work carefully in this codebase. Prefer understanding the architecture and the real engine API before changing code. Keep behavior stable unless the task explicitly asks for behavior changes.
 
+Work directly in the project directory and its current branch. Do not create a separate sandbox or worktree unless the user asks for one.
+
 ## Reading order
 
 Always start in this order:
