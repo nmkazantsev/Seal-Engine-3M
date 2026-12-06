@@ -39,6 +39,16 @@ uniform PointLight pLights[8];
 uniform SpotLight sLights[8];
 uniform AmbientLight aLight;
 out vec4 FragColor;
+
+float highlight(vec3 normal, vec3 lightDirection, vec3 viewDirection,
+                float normalLight, float exponent, float strength) {
+    if (normalLight > 0.0) {
+        vec3 halfDirection = normalize(lightDirection + viewDirection);
+        return pow(max(dot(normal, halfDirection), 0.0), exponent) * strength;
+    }
+    return 0.0;
+}
+
 void main() {
     vec4 baseColorSample = baseColorMapEnable == 1 ? texture(u_TextureUnit, TexCoord) : vec4(1.0);
     vec3 albedo = baseColor * baseColorSample.rgb;
@@ -55,17 +65,14 @@ void main() {
     vec3 viewDirection = normalize(viewPos - FragPos);
     vec3 diffuseColor = albedo * (1.0 - metal);
     vec3 specularColor = mix(vec3(0.04), albedo, metal);
+    // Higher roughness widens the Blinn-Phong highlight.
     float exponent = mix(128.0, 4.0, rough * rough);
     vec3 lighting = aLight.color * albedo * ao;
     for (int i = 0; i < dLightNum && i < 4; i++) {
         vec3 lightDirection = normalize(-dLights[i].direction);
         float normalLight = max(dot(normal, lightDirection), 0.0);
         float diffuse = normalLight * dLights[i].diffuse;
-        float specular = 0.0;
-        if (normalLight > 0.0) {
-            vec3 halfDirection = normalize(lightDirection + viewDirection);
-            specular = pow(max(dot(normal, halfDirection), 0.0), exponent) * dLights[i].specular;
-        }
+        float specular = highlight(normal, lightDirection, viewDirection, normalLight, exponent, dLights[i].specular);
         lighting += dLights[i].color * (diffuseColor * diffuse + specularColor * specular);
     }
     // The same attenuation and cone convention as the Phong light carriers.
@@ -75,11 +82,7 @@ void main() {
         float distanceToLight = length(offset);
         vec3 lightDirection = offset / max(distanceToLight, 0.0001);
         float normalLight = max(dot(normal, lightDirection), 0.0);
-        float specular = 0.0;
-        if (normalLight > 0.0) {
-            vec3 halfDirection = normalize(lightDirection + viewDirection);
-            specular = pow(max(dot(normal, halfDirection), 0.0), exponent) * pLights[i].specular;
-        }
+        float specular = highlight(normal, lightDirection, viewDirection, normalLight, exponent, pLights[i].specular);
         float attenuation = 1.0 / max(pLights[i].constant + pLights[i].linear * distanceToLight
             + pLights[i].quadratic * distanceToLight * distanceToLight, 0.0001);
         lighting += pLights[i].color * (diffuseColor * normalLight * pLights[i].diffuse
@@ -90,11 +93,7 @@ void main() {
         float distanceToLight = length(offset);
         vec3 lightDirection = offset / max(distanceToLight, 0.0001);
         float normalLight = max(dot(normal, lightDirection), 0.0);
-        float specular = 0.0;
-        if (normalLight > 0.0) {
-            vec3 halfDirection = normalize(lightDirection + viewDirection);
-            specular = pow(max(dot(normal, halfDirection), 0.0), exponent) * sLights[i].specular;
-        }
+        float specular = highlight(normal, lightDirection, viewDirection, normalLight, exponent, sLights[i].specular);
         float attenuation = 1.0 / max(sLights[i].constant + sLights[i].linear * distanceToLight
             + sLights[i].quadratic * distanceToLight * distanceToLight, 0.0001);
         float theta = dot(-lightDirection, normalize(sLights[i].direction));
