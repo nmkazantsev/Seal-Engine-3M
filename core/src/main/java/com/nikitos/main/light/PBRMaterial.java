@@ -36,6 +36,8 @@ public class PBRMaterial {
                                   boolean shapeHasNormalMap) {
         String[] paths = {baseColorMapPath, normalMapPath, metallicMapPath, roughnessMapPath, ambientOcclusionMapPath};
         boolean[] enabled = new boolean[paths.length];
+        // Creating a Texture temporarily binds and clears unit 0. Create all maps
+        // before binding any of them so a later creation cannot clear base color.
         for (String path : paths) {
             if (path != null && !path.isBlank()) {
                 texture(page, path);
@@ -57,7 +59,7 @@ public class PBRMaterial {
 
     private MapTexture texture(GamePageClass page, String path) {
         MapTexture map = maps.get(path);
-        if (map == null || map.isDeleted()) {
+        if (map == null || map.deleted) {
             map = new MapTexture(page, path);
             maps.put(path, map);
         }
@@ -82,10 +84,6 @@ public class PBRMaterial {
                 gl.glGenerateMipmap(glc.GL_TEXTURE_2D());
                 uploadedId = getId();
             }
-        }
-
-        private boolean isDeleted() {
-            return deleted;
         }
 
         @Override

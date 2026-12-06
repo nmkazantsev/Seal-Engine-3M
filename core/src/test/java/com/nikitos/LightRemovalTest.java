@@ -4,11 +4,9 @@ import com.nikitos.main.light.PointLight;
 import com.nikitos.main.light.SourceLight;
 import com.nikitos.main.shaders.Adaptor;
 import com.nikitos.platformBridge.LauncherParams;
-import com.nikitos.platformBridge.PlatformBridge;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.List;
@@ -20,12 +18,7 @@ class LightRemovalTest {
 
     @Test
     void sourceAndPointRemovalDeregistersAndCompactsIndices() throws Exception {
-        // Reuse the existing test platform bridge without changing its user-owned fixture.
-        Class<?> bridgeClass = Class.forName("com.nikitos.CoreRendererCaptureTest$TestPlatformBridge");
-        Constructor<?> ctor = bridgeClass.getDeclaredConstructor(Path.class);
-        ctor.setAccessible(true);
-        PlatformBridge bridge = (PlatformBridge) ctor.newInstance(tempDir);
-        Engine engine = new Engine(bridge, new LauncherParams());
+        Engine engine = new Engine(new CoreRendererCaptureTest.TestPlatformBridge(tempDir), new LauncherParams());
         new CoreRenderer(2, 2, engine);
 
         SourceLight s0 = new SourceLight(null), s1 = new SourceLight(null), s2 = new SourceLight(null);
@@ -62,10 +55,7 @@ class LightRemovalTest {
 
     @Test
     void pageTransitionDropsBothKindsWithoutLeavingRegistryEntries() throws Exception {
-        Class<?> bridgeClass = Class.forName("com.nikitos.CoreRendererCaptureTest$TestPlatformBridge");
-        Constructor<?> ctor = bridgeClass.getDeclaredConstructor(Path.class);
-        ctor.setAccessible(true);
-        Engine engine = new Engine((PlatformBridge) ctor.newInstance(tempDir), new LauncherParams());
+        Engine engine = new Engine(new CoreRendererCaptureTest.TestPlatformBridge(tempDir), new LauncherParams());
         new CoreRenderer(2, 2, engine);
         PageOld oldPage = new PageOld();
         SourceLight oldSource = new SourceLight(oldPage);

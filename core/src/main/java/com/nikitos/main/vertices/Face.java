@@ -22,6 +22,8 @@ public class Face {
         PVector deltaUV2 = PVector.sub(textureCoordinates[2], textureCoordinates[0]);
         float determinant = deltaUV1.x * deltaUV2.y - deltaUV2.x * deltaUV1.y;
         if (!Float.isFinite(determinant) || Math.abs(determinant) < 1e-8f) {
+            // Degenerate UVs cannot define a tangent; construct an orthogonal
+            // basis from the surface normal instead of dividing by zero.
             PVector surfaceNormal = PVector.add(PVector.add(normal[0], normal[1]), normal[2]);
             if (surfaceNormal.length() < 1e-6f) {
                 surfaceNormal = PVector.cross(edge1, edge2);

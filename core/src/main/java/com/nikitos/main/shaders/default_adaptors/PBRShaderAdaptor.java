@@ -4,7 +4,8 @@ import com.nikitos.main.light.PBRMaterial;
 import com.nikitos.main.vertices.Shape;
 
 public class PBRShaderAdaptor extends LightShaderAdaptor {
-    private final int[] mapLocations = new int[5];
+    private static final String[] MAPS = {"u_TextureUnit", "normalMap", "metallicMap", "roughnessMap", "aoMap"};
+    private static final String[] ENABLED = {"baseColorMapEnable", "normalMapEnable", "metallicMapEnable", "roughnessMapEnable", "aoMapEnable"};
     private final int[] mapEnabledLocations = new int[5];
     private int baseColorLocation;
     private int metallicLocation;
@@ -14,20 +15,15 @@ public class PBRShaderAdaptor extends LightShaderAdaptor {
     @Override
     public void updateLocations() {
         super.updateLocations();
-        int program = programId;
-        String[] maps = {"u_TextureUnit", "normalMap", "metallicMap", "roughnessMap", "aoMap"};
-        String[] enabled = {"baseColorMapEnable", "normalMapEnable", "metallicMapEnable", "roughnessMapEnable", "aoMapEnable"};
-        for (int i = 0; i < maps.length; i++) {
-            mapLocations[i] = gl.glGetUniformLocation(program, maps[i]);
-            mapEnabledLocations[i] = gl.glGetUniformLocation(program, enabled[i]);
+        for (int i = 0; i < MAPS.length; i++) {
+            int location = gl.glGetUniformLocation(programId, MAPS[i]);
+            gl.glUniform1i(location, i);
+            mapEnabledLocations[i] = gl.glGetUniformLocation(programId, ENABLED[i]);
         }
-        baseColorLocation = gl.glGetUniformLocation(program, "baseColor");
-        metallicLocation = gl.glGetUniformLocation(program, "metallic");
-        roughnessLocation = gl.glGetUniformLocation(program, "roughness");
-        aoLocation = gl.glGetUniformLocation(program, "ambientOcclusion");
-        for (int i = 0; i < mapLocations.length; i++) {
-            gl.glUniform1i(mapLocations[i], i);
-        }
+        baseColorLocation = gl.glGetUniformLocation(programId, "baseColor");
+        metallicLocation = gl.glGetUniformLocation(programId, "metallic");
+        roughnessLocation = gl.glGetUniformLocation(programId, "roughness");
+        aoLocation = gl.glGetUniformLocation(programId, "ambientOcclusion");
     }
 
     public void bindMaterial(PBRMaterial material, Shape shape) {

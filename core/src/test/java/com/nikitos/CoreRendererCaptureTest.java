@@ -157,13 +157,13 @@ class CoreRendererCaptureTest {
         }
     }
 
-    private static final class TestPlatformBridge extends PlatformBridge {
+    static final class TestPlatformBridge extends PlatformBridge {
         private final GeneralPlatformBridge generalPlatformBridge = new TestGeneralPlatformBridge();
         private final GLConstBridge glConstBridge = new TestGLConstBridge();
         private final MatrixPlatformBridge matrixPlatformBridge = new TestMatrixPlatformBridge();
         private final RuntimeFileBridge runtimeFileBridge;
 
-        private TestPlatformBridge(Path root) {
+        TestPlatformBridge(Path root) {
             runtimeFileBridge = new TestRuntimeFileBridge(root);
         }
 

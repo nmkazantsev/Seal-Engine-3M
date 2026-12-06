@@ -203,6 +203,8 @@ public class Shape implements VerticesSet {
 
     public void bindData() {
         var adaptor = Shader.getActiveShader().getAdaptor();
+        // The light adaptor also needs tangents. Keep faces so switching from
+        // the basic adaptor can populate those buffers without reloading the mesh.
         boolean lightData = adaptor instanceof LightShaderAdaptor;
         boolean dataLoaded = lightData ? lightVboLoaded : vboLoaded;
         if (!vboLoaded) {
