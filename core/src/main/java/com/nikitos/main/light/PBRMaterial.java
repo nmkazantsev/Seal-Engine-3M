@@ -89,6 +89,8 @@ public class PBRMaterial {
         @Override
         public void reload() {
             super.reload();
+            // A new GL context needs the retained image uploaded again, even
+            // if the driver happens to reuse the old texture number.
             uploadedId = -1;
             deleted = false;
         }

@@ -297,6 +297,7 @@ public class Shape implements VerticesSet {
     @Override
     public void onRedrawSetup() {
         setRedrawNeeded(true);
+        // The GL buffers must be rebuilt after the context is recreated.
         vboLoaded = false;
         lightVboLoaded = false;
     }
