@@ -64,7 +64,7 @@ Android-варианты должны соответствовать испол�
 ./gradlew clean releaseJars
 ```
 
-Результаты: `core/build/libs/core-3.5.2.jar`, `android/build/libs/android-3.5.2.jar` и `desktop/build/libs/desktop-3.5.2.jar`. Android build также сохраняет versioned AAR `android/build/libs/android-3.5.2.aar` как дополнительный artifact.
+Результаты: `core/build/libs/core-3.5.3.jar`, `android/build/libs/android-3.5.2.jar` и `desktop/build/libs/desktop-3.5.2.jar`. Android build также сохраняет versioned AAR `android/build/libs/android-3.5.2.aar` как дополнительный artifact.
 
 ---
 
