@@ -226,6 +226,16 @@ public class GeneralBridgeDesktop extends GeneralPlatformBridge {
     }
 
     @Override
+    public void glGetViewport(int[] viewport) {
+        GL33.glGetIntegerv(GL33.GL_VIEWPORT, viewport);
+    }
+
+    @Override
+    public void glViewport(int x, int y, int width, int height) {
+        GL33.glViewport(x, y, width, height);
+    }
+
+    @Override
     public void glGenFramebuffers(int num, int[] buffers, int offset) {
         GL33.glGenFramebuffers(buffers);
     }

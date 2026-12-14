@@ -3,6 +3,7 @@ package com.nikitos;
 import com.nikitos.main.images.AbstractImage;
 import com.nikitos.main.camera.CameraSettings;
 import com.nikitos.main.camera.ProjectionMatrixSettings;
+import com.nikitos.main.frameBuffers.FrameBuffer;
 import com.nikitos.platformBridge.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -57,6 +58,42 @@ class CoreRendererCaptureTest {
 
         assertTrue(Files.isRegularFile(outputDirectory.resolve("capture-1.png")));
         assertTrue(Files.isRegularFile(outputDirectory.resolve("capture-1.json")));
+    }
+
+    @Test
+    void frameBufferUsesItsOwnViewportAndRestoresThePreviousOne() {
+        TestPlatformBridge platformBridge = new TestPlatformBridge(tempDir);
+        Engine engine = new Engine(platformBridge, new LauncherParams());
+        new CoreRenderer(800, 600, engine);
+        TestPage page = new TestPage() {};
+        engine.startNewPage(page);
+        FrameBuffer frameBuffer = new FrameBuffer(320, 180, page);
+        GeneralPlatformBridge gl = platformBridge.getGeneralPlatformBridge();
+        int[] viewport = new int[4];
+
+        try {
+            gl.glViewport(13, 27, 760, 550);
+            frameBuffer.apply();
+            gl.glGetViewport(viewport);
+            assertArrayEquals(new int[]{0, 0, 320, 180}, viewport);
+
+            frameBuffer.resize(160, 90);
+            frameBuffer.apply();
+            gl.glGetViewport(viewport);
+            assertArrayEquals(new int[]{0, 0, 160, 90}, viewport);
+
+            frameBuffer.connectDefaultFrameBuffer();
+            gl.glGetViewport(viewport);
+            assertArrayEquals(new int[]{13, 27, 760, 550}, viewport);
+
+            gl.glViewport(3, 5, 800, 600);
+            frameBuffer.apply();
+            frameBuffer.connectDefaultFrameBuffer();
+            gl.glGetViewport(viewport);
+            assertArrayEquals(new int[]{3, 5, 800, 600}, viewport);
+        } finally {
+            engine.startNewPage(new TestPage());
+        }
     }
 
     @Test
@@ -118,7 +155,7 @@ class CoreRendererCaptureTest {
         assertEquals("\\b\\f\\n\\r\\t\\u0000\\u001F", CoreRenderer.escapeJsonString("\b\f\n\r\t\u0000\u001F"));
     }
 
-    private static final class TestPage extends GamePageClass {
+    private static class TestPage extends GamePageClass {
         @Override
         public void onSurfaceChanged(int x, int y) {
         }
@@ -187,6 +224,8 @@ class CoreRendererCaptureTest {
     }
 
     private static final class TestGeneralPlatformBridge extends GeneralPlatformBridge {
+        private final int[] viewport = new int[4];
+
         @Override
         public byte[] readPixelsRgba(int width, int height) {
             return new byte[]{
@@ -235,6 +274,15 @@ class CoreRendererCaptureTest {
         @Override public void glDeleteFramebuffers(int number, int[] framebuffers, int offset) {}
         @Override public void glDeleteRenderbuffers(int number, int[] buffers, int offset) {}
         @Override public void glClear(int mask) {}
+        @Override public void glGetViewport(int[] viewport) {
+            System.arraycopy(this.viewport, 0, viewport, 0, this.viewport.length);
+        }
+        @Override public void glViewport(int x, int y, int width, int height) {
+            viewport[0] = x;
+            viewport[1] = y;
+            viewport[2] = width;
+            viewport[3] = height;
+        }
         @Override public void glGenFramebuffers(int num, int[] buffers, int offset) {}
         @Override public void glBindFramebuffer(int type, int id) {}
         @Override public void glTexImage2D(int type, int level, int internalFormat, int width, int height, int border, int texType, int localDataType, java.nio.FloatBuffer pixels) {}

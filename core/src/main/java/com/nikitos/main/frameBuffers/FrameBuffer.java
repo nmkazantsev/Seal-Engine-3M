@@ -19,6 +19,8 @@ public class FrameBuffer extends VRAMobject {
     protected int h;
     private final GeneralPlatformBridge gl;
     private final GLConstBridge glc;
+    private final int[] previousViewport = new int[4];
+    private boolean viewportSaved;
 
     private boolean vboCreated = false;
     private VertexBuffer vertexBuffer;
@@ -35,6 +37,7 @@ public class FrameBuffer extends VRAMobject {
 
     public void onRedrawSetup() {
         vboCreated = false;
+        viewportSaved = false;
         int[] frameBuffers = new int[1];
         int[] frameBufferTextures = new int[1];
         gl.glGenFramebuffers(1, frameBuffers, 0);
@@ -190,13 +193,21 @@ public class FrameBuffer extends VRAMobject {
     }
 
     public void apply() {
+        if (!viewportSaved) {
+            gl.glGetViewport(previousViewport);
+            viewportSaved = true;
+        }
         gl.glBindFramebuffer(glc.GL_FRAMEBUFFER(), frameBuffer);
+        gl.glViewport(0, 0, w, h);
         gl.glClear(glc.GL_COLOR_BUFFER_BIT() | glc.GL_DEPTH_BUFFER_BIT());
     }
 
     public void connectDefaultFrameBuffer() {
-        // switch to the buffer
         gl.glBindFramebuffer(glc.GL_FRAMEBUFFER(), 0);
+        if (viewportSaved) {
+            gl.glViewport(previousViewport[0], previousViewport[1], previousViewport[2], previousViewport[3]);
+            viewportSaved = false;
+        }
         gl.glClear(glc.GL_COLOR_BUFFER_BIT() | glc.GL_DEPTH_BUFFER_BIT());
     }
 }

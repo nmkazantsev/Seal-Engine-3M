@@ -168,6 +168,16 @@ public class GeneralBridgeAndroid extends GeneralPlatformBridge {
     }
 
     @Override
+    public void glGetViewport(int[] viewport) {
+        GLES30.glGetIntegerv(GLES30.GL_VIEWPORT, viewport, 0);
+    }
+
+    @Override
+    public void glViewport(int x, int y, int width, int height) {
+        GLES30.glViewport(x, y, width, height);
+    }
+
+    @Override
     public void glGenFramebuffers(int num, int[] buffers, int offset) {
         GLES30.glGenFramebuffers(num, buffers, offset);
     }
