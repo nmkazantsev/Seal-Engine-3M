@@ -1,10 +1,11 @@
 package com.nikitos.main.textures;
 
 import com.nikitos.GamePageClass;
+import static com.nikitos.utils.FileUtils.loadImage;
 
 public class NormalMap extends Texture {
-    public NormalMap(GamePageClass creator) {
-        super(creator);
+    public NormalMap(GamePageClass creator, String filename) {
+        super(creator, unused -> loadImage(filename));
     }
 
     @Override

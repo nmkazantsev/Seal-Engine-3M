@@ -70,19 +70,24 @@ public class PBRMaterial {
         private final PImage image;
         private int uploadedId = -1;
         private boolean deleted;
+        private final String path;
 
         private MapTexture(GamePageClass page, String path) {
             super(page, true);
             image = loadImage(path);
+            this.path = path;
         }
 
+        //bind to texture unit
         private void bind(GeneralPlatformBridge gl, GLConstBridge glc, int unit) {
             gl.glActiveTexture(glc.GL_TEXTURE0() + unit);
             gl.glBindTexture(glc.GL_TEXTURE_2D(), getId());
+            //if texture is in ram but not in gpu
             if (uploadedId != getId() && image != null && image.isLoaded()) {
                 gl.texImage2D(glc.GL_TEXTURE_2D(), 0, glc.GL_RGBA(), image, glc.GL_UNSIGNED_BYTE(), 0);
                 gl.glGenerateMipmap(glc.GL_TEXTURE_2D());
                 uploadedId = getId();
+                //image.delete(); //free memory
             }
         }
 
