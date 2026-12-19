@@ -36,17 +36,11 @@ public class Shape implements VerticesSet {
 
     private final Texture texture;
     private NormalMap normalTexture;
-    private final String textureFileName;
-    private String normalMapFileName;
     private Obj object;
     private Face[] faces;
     private final GamePageClass creator;
 
-    private boolean postToGlNeeded = true;
     private boolean redrawNeeded = true;
-    private PImage image, normalImage;
-
-    private final Function<Void, PImage> redrawFunction;
 
     private VertexBuffer vertexBuffer;
 
@@ -61,10 +55,8 @@ public class Shape implements VerticesSet {
         glc = platformBridge.getGLConstBridge();
 
         creator = page;
-        this.redrawFunction = this::loadTexture;
-        this.textureFileName = textureFileName;
         VerticesShapesManager.allShapes.add(new WeakReference<>(this));//добавить ссылку на Poligon
-        texture = new Texture(page);
+        texture = new Texture(page, unused -> loadImage(textureFileName));
 
         faces = preLoadedMesh.facesArr;
         object = (Obj) preLoadedMesh.object;
@@ -79,10 +71,8 @@ public class Shape implements VerticesSet {
         glc = platformBridge.getGLConstBridge();
 
         creator = page;
-        this.redrawFunction = this::loadTexture;
-        this.textureFileName = textureFileName;
         VerticesShapesManager.allShapes.add(new WeakReference<>(this));//добавить ссылку на Poligon
-        texture = new Texture(page);
+        texture = new Texture(page, unused -> loadImage(textureFileName));
         loadFacesAsync(fileName, facesAndObject -> {
             isVertexLoaded = true;
             faces = facesAndObject.facesArr;
@@ -172,9 +162,7 @@ public class Shape implements VerticesSet {
     }
 
     public void addNormalMap(String normalMapFileName) {
-        this.normalMapFileName = normalMapFileName;
-        normalImage = loadImage(normalMapFileName);
-        normalTexture = new NormalMap(creator);
+        normalTexture = new NormalMap(creator,normalMapFileName );
     }
 
     public void setPBRMaterial(PBRMaterial pbrMaterial) {
@@ -193,12 +181,12 @@ public class Shape implements VerticesSet {
         return creator;
     }
 
-    private PImage loadTexture(Void v) {
+    /*private PImage loadTexture(Void v) {
         if (normalMapFileName != null) {
             normalImage = loadImage(normalMapFileName);
         }
         return loadImage(textureFileName);
-    }
+    }*/
 
 
     public void bindData() {
@@ -225,27 +213,9 @@ public class Shape implements VerticesSet {
             System.gc();
         }
         vboLoaded = true;
-        // place texture in target 2D unit 0
-        gl.glActiveTexture(glc.GL_TEXTURE0());
-        if (!postToGlNeeded) {
-            gl.glBindTexture(glc.GL_TEXTURE_2D(), texture.getId());
-        }
-        if (postToGlNeeded) {
-            postToGl();
-        }
-        // texture unit
-        gl.glUniform1i(Shader.getActiveShader().getAdaptor().getTextureLocation(), 0);
 
-        //  place texture in target 2D unit 0
-        gl.glActiveTexture(glc.GL_TEXTURE1());
-        if (!postToGlNeeded && normalTexture != null) {
-            gl.glBindTexture(glc.GL_TEXTURE_2D(), normalTexture.getId());
-        }
-        if (postToGlNeeded) {
-            postToGlNormals();
-        }
-        //texture unit
-        gl.glUniform1i(Shader.getActiveShader().getAdaptor().getNormalTextureLocation(), 1);
+        texture.bind(0);
+        normalTexture.bind(1);
 
         //enable or disable normal map in shader
         if (normalTexture != null) {
@@ -263,24 +233,8 @@ public class Shape implements VerticesSet {
                 gl.glBindTexture(glc.GL_TEXTURE_2D(), texture.getId());
             }
         }
-        postToGlNeeded = false;
     }
 
-    private void postToGl() {
-        gl.glActiveTexture(glc.GL_TEXTURE0());
-        gl.glBindTexture(glc.GL_TEXTURE_2D(), texture.getId());
-        gl.texImage2D(glc.GL_TEXTURE_2D(), 0, glc.GL_RGBA(), image, glc.GL_UNSIGNED_BYTE(), 0);
-    }
-
-    private void postToGlNormals() {
-        if (normalImage != null && normalImage.isLoaded()) {
-            gl.glActiveTexture(glc.GL_TEXTURE1());
-            gl.glBindTexture(glc.GL_TEXTURE_2D(), normalTexture.getId());
-            gl.texImage2D(glc.GL_TEXTURE_2D(), 0, glc.GL_RGBA(), normalImage, glc.GL_UNSIGNED_BYTE(), 0);
-            normalImage.delete();
-            gl.glActiveTexture(glc.GL_TEXTURE0());
-        }
-    }
 
 
     public void prepareAndDraw() {
@@ -305,12 +259,8 @@ public class Shape implements VerticesSet {
     @Override
     public void setRedrawNeeded(boolean redrawNeeded) {
         this.redrawNeeded = redrawNeeded;
-        postToGlNeeded = true;
         if (redrawNeeded) {
             VerticesShapesManager.allShapesToRedraw.add(new WeakReference<>(this));//добавить ссылку на Poligon
-            postToGlNeeded = true;
-            //  VerticesShapesManager.allShapesToRedraw.add(new WeakReference<>(this));//добавить ссылку на Poligon
-            //vboLoaded = false;
         }
     }
 
@@ -322,10 +272,6 @@ public class Shape implements VerticesSet {
 
     @Override
     public void onRedraw() {
-        if (image != null) {
-            image.delete();
-        }
-        this.image = redrawFunction.apply(null);
         setRedrawNeeded(false);
     }
 
@@ -337,10 +283,8 @@ public class Shape implements VerticesSet {
 
     @Override
     public void delete() {
-        image.delete();
-        if (normalImage != null) {
-            normalImage.delete();
-        }
+        texture.delete();
+        normalTexture.delete();
         vertexBuffer.delete();
     }
 

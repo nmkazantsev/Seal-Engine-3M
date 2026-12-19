@@ -46,7 +46,7 @@
             this.redrawFunction = this::loadTexture;
             this.textureFileName = textureFileName;
             VerticesShapesManager.allShapes.add(new java.lang.ref.WeakReference<>(this));//добавить ссылку на Poligon
-            texture = new CubeMap(page);
+            texture = new CubeMap(page, textureFileName);
             try {
                 createFaces();
             } catch (IOException e) {

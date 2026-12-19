@@ -1,10 +1,13 @@
 package com.nikitos.main.textures;
 
 import com.nikitos.GamePageClass;
+import com.nikitos.main.images.PImage;
+
+import static com.nikitos.utils.FileUtils.loadImage;
 
 public class CubeMap extends Texture {
-    public CubeMap(GamePageClass creator) {
-        super(creator);
+    public CubeMap(GamePageClass creator, String fileName) {
+        super(creator, unused -> new PImage(10,10));
     }
 
     @Override

@@ -44,12 +44,15 @@ public class Polygon implements VerticesSet {
         glConst = CoreRenderer.engine.getPlatformBridge().getGLConstBridge();
         this.redrawFunction = redrawFunction;
         VerticesShapesManager.allShapes.add(new WeakReference<>(this));//добавить ссылку на Poligon
-        texture = new Texture(page);
+        texture = new Texture(page, unused -> {
+            redrawNow();
+            return null;
+        });
         for (int i = 0; i < paramSize; i++) {
             redrawParams.add("");
         }
         this.saveMemory = saveMemory;
-        redrawNow();
+        // redrawNow();
         if (page == null) {
             creatorClassName = null;
         } else {
@@ -68,7 +71,7 @@ public class Polygon implements VerticesSet {
             redrawParams.add("");
         }
         this.saveMemory = saveMemory;
-        redrawNow();
+        //redrawNow();
         if (page == null) {
             creatorClassName = null;
         } else {
@@ -234,8 +237,12 @@ public class Polygon implements VerticesSet {
     }
 
     private void postToGl() {
-        if (redrawNeeded || !image.isLoaded()) {
+       /* if (redrawNeeded || !image.isLoaded()) {
             redrawNow();
+        }*/
+        //wait for async loaders
+        if(!image.isLoaded()){
+            return;
         }
         postToGlNeeded = false;
         gl.glActiveTexture(glConst.GL_TEXTURE0());
