@@ -33,6 +33,7 @@ public class Texture extends VRAMobject {
         gl.glActiveTexture(glc.GL_TEXTURE0() + unit);
         gl.glBindTexture(glc.GL_TEXTURE_2D(), this.getId());
         gl.texImage2D(glc.GL_TEXTURE_2D(), 0, glc.GL_RGBA(), image, glc.GL_UNSIGNED_BYTE(), 0);
+        postToGlNeeded = false;
     }
 
     /**
@@ -53,7 +54,7 @@ public class Texture extends VRAMobject {
         }
         // texture unit
         gl.glUniform1i(Shader.getActiveShader().getAdaptor().getTextureLocation(), unit);
-        if(unit!=0){
+        if (unit != 0) {
             gl.glActiveTexture(glc.GL_TEXTURE0());
         }
     }
