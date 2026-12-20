@@ -216,8 +216,10 @@ public class Shape implements VerticesSet {
 
         texture.bind(0);
         gl.glUniform1i(adaptor.getTextureLocation(), 0);
-        normalTexture.bind(1);
-        gl.glUniform1i(adaptor.getNormalTextureLocation(), 1);
+        if(hasNormalMap()) {
+            normalTexture.bind(1);
+            gl.glUniform1i(adaptor.getNormalTextureLocation(), 1);
+        }
 
         //enable or disable normal map in shader
         if (normalTexture != null) {
