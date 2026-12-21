@@ -1,7 +1,6 @@
 package com.nikitos.main.light;
 
 import com.nikitos.GamePageClass;
-import com.nikitos.main.images.PImage;
 import com.nikitos.main.textures.Texture;
 import com.nikitos.maths.PVector;
 import com.nikitos.platformBridge.GLConstBridge;
@@ -36,77 +35,34 @@ public class PBRMaterial {
                                   boolean shapeHasNormalMap) {
         String[] paths = {baseColorMapPath, normalMapPath, metallicMapPath, roughnessMapPath, ambientOcclusionMapPath};
         boolean[] enabled = new boolean[paths.length];
-        // Creating a Texture temporarily binds and clears unit 0. Create all maps
-        // before binding any of them so a later creation cannot clear base color.
-        for (String path : paths) {
-            if (path != null && !path.isBlank()) {
-                texture(page, path);
-            }
-        }
+        // Texture creation clears unit 0, so resolve all maps before binding them.
+        Texture[] textures = new Texture[paths.length];
         for (int i = 0; i < paths.length; i++) {
             String path = paths[i];
-            if (path == null || path.isBlank()) {
-                enabled[i] = i == 0 || (i == 1 && shapeHasNormalMap);
-                continue;
+            if (path != null && !path.isBlank()) {
+                textures[i] = texture(page, path);
             }
-            texture(page, path).bind(gl, glc, i);
-            enabled[i] = true;
+        }
+        for (int i = 0; i < textures.length; i++) {
+            if (textures[i] == null) {
+                enabled[i] = i == 0 || (i == 1 && shapeHasNormalMap);
+            } else {
+                textures[i].bind(i);
+                enabled[i] = true;
+            }
         }
         return enabled;
     }
 
-    private final Map<String, MapTexture> maps = new HashMap<>();
+    private final Map<String, Texture> maps = new HashMap<>();
 
-    private MapTexture texture(GamePageClass page, String path) {
-        MapTexture map = maps.get(path);
-        if (map == null || map.deleted) {
-            map = new MapTexture(page, path);
+    private Texture texture(GamePageClass page, String path) {
+        Texture map = maps.get(path);
+        if (map == null || map.getId() == 0) {
+            map = new Texture(page, true, unused -> loadImage(path));
+            map.redrawImage();
             maps.put(path, map);
         }
         return map;
-    }
-
-    private static class MapTexture extends Texture {
-        private final PImage image;
-        private int uploadedId = -1;
-        private boolean deleted;
-        private final String path;
-
-        private MapTexture(GamePageClass page, String path) {
-            super(page, true,unused -> new PImage(10,10));
-            image = loadImage(path);
-            this.path = path;
-        }
-
-        //bind to texture unit
-        private void bind(GeneralPlatformBridge gl, GLConstBridge glc, int unit) {
-            gl.glActiveTexture(glc.GL_TEXTURE0() + unit);
-            gl.glBindTexture(glc.GL_TEXTURE_2D(), getId());
-            //if texture is in ram but not in gpu
-            if (uploadedId != getId() && image != null && image.isLoaded()) {
-                gl.texImage2D(glc.GL_TEXTURE_2D(), 0, glc.GL_RGBA(), image, glc.GL_UNSIGNED_BYTE(), 0);
-                gl.glGenerateMipmap(glc.GL_TEXTURE_2D());
-                uploadedId = getId();
-                //image.delete(); //free memory
-            }
-        }
-
-        @Override
-        public void reload() {
-            super.reload();
-            // A new GL context needs the retained image uploaded again, even
-            // if the driver happens to reuse the old texture number.
-            uploadedId = -1;
-            deleted = false;
-        }
-
-        @Override
-        public void delete() {
-            super.delete();
-            deleted = true;
-            if (image != null) {
-                image.delete();
-            }
-        }
     }
 }

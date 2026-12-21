@@ -235,6 +235,7 @@ public class Polygon implements VerticesSet {
         // юнит текстуры
         gl.glUniform1i(Shader.getActiveShader().getAdaptor().getTextureLocation(), 0);*/
         texture.bind(0);
+        gl.glUniform1i(Shader.getActiveShader().getAdaptor().getTextureLocation(), 0);
 
     }
 //    private void postToGl() {
