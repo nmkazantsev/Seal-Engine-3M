@@ -29,7 +29,6 @@ public class Polygon implements VerticesSet {
     private final Texture texture;
     protected boolean postToGlNeeded = true;
     protected boolean redrawNeeded = true;
-    public PImage image;
     public List<Object> redrawParams = new ArrayList<>();//change it in the way you like
 
     private final Function<List<Object>, PImage> redrawFunction;
@@ -44,10 +43,7 @@ public class Polygon implements VerticesSet {
         glConst = CoreRenderer.engine.getPlatformBridge().getGLConstBridge();
         this.redrawFunction = redrawFunction;
         VerticesShapesManager.allShapes.add(new WeakReference<>(this));//добавить ссылку на Poligon
-        texture = new Texture(page, unused -> {
-            redrawNow();
-            return null;
-        });
+        texture = new Texture(page, unused -> redrawFunction.apply(redrawParams));
         for (int i = 0; i < paramSize; i++) {
             redrawParams.add("");
         }
@@ -66,7 +62,7 @@ public class Polygon implements VerticesSet {
         glConst = CoreRenderer.engine.getPlatformBridge().getGLConstBridge();
         this.redrawFunction = redrawFunction;
         VerticesShapesManager.allShapes.add(new WeakReference<>(this));//добавить ссылку на Poligon
-        texture = new Texture(page, mipMap);
+        texture = new Texture(page, mipMap, unused -> redrawFunction.apply(redrawParams));
         for (int i = 0; i < paramSize; i++) {
             redrawParams.add("");
         }
@@ -223,8 +219,13 @@ public class Polygon implements VerticesSet {
         }
         Shader.getActiveShader().getAdaptor().bindData(new Face[]{face1, face2}, vertexBuffer, false); //reload always
         vboCreated = true;
+
+        if (redrawNeeded){
+            redrawNow();
+            setRedrawNeeded(false);
+        }
         // помещаем текстуру в target 2D юнита 0
-        gl.glActiveTexture(glConst.GL_TEXTURE0());
+       /* gl.glActiveTexture(glConst.GL_TEXTURE0());
         if (!postToGlNeeded) {
             gl.glBindTexture(glConst.GL_TEXTURE_2D(), texture.getId());
         }
@@ -232,16 +233,16 @@ public class Polygon implements VerticesSet {
             postToGl();
         }
         // юнит текстуры
-        gl.glUniform1i(Shader.getActiveShader().getAdaptor().getTextureLocation(), 0);
+        gl.glUniform1i(Shader.getActiveShader().getAdaptor().getTextureLocation(), 0);*/
+        texture.bind(0);
 
     }
-
-    private void postToGl() {
+//    private void postToGl() {
        /* if (redrawNeeded || !image.isLoaded()) {
             redrawNow();
         }*/
         //wait for async loaders
-        if(!image.isLoaded()){
+      /*  if(!image.isLoaded()){
             return;
         }
         postToGlNeeded = false;
@@ -256,7 +257,7 @@ public class Polygon implements VerticesSet {
         }
         // glBindTexture(GL_TEXTURE_2D, 0);
     }
-
+*/
     public void prepareAndDraw(PVector a, PVector b, PVector c) {
         prepareData(a, b, c);
         bindData();
@@ -300,13 +301,16 @@ public class Polygon implements VerticesSet {
 
     @Override
     public void onRedraw() {
-        if (image != null) {
+       /* if (image != null) {
             image.delete();
         }
-        this.vboCreated = false;
+
         this.image = redrawFunction.apply(redrawParams);
         image.setLoaded(true);
-        setRedrawNeeded(false);
+        setRedrawNeeded(false);*/
+        this.vboCreated = false;
+        texture.redrawImage();
+
     }
 
     @Override
@@ -321,7 +325,7 @@ public class Polygon implements VerticesSet {
 
     @Override
     public void delete() {
-        image.delete();
+        texture.delete();
     }
 
     public void redrawNow() {

@@ -23,10 +23,11 @@ public class Texture extends VRAMobject {
         image = reloadCallBack.apply(null);
     }
 
-    public Texture(GamePageClass creator, boolean mipMap) {
+    public Texture(GamePageClass creator, boolean mipMap, Function<Void, PImage> reloadCallBack ) {
         super(creator);
         this.mipMap = mipMap;
         id = createTexture();
+        this.reloadCallBack = reloadCallBack;
     }
 
     private void postToGl() {
@@ -95,7 +96,12 @@ public class Texture extends VRAMobject {
 
     public void reload() {
         id = createTexture();//create it once again. Do not delete it, you may delete a previously created in this loop texture
+        redrawImage();
+    }
+
+    public void redrawImage(){
         image = reloadCallBack.apply(null);
+        postToGlNeeded = true;
     }
 
     public int getId() {

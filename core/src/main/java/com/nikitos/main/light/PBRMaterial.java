@@ -73,7 +73,7 @@ public class PBRMaterial {
         private final String path;
 
         private MapTexture(GamePageClass page, String path) {
-            super(page, true);
+            super(page, true,unused -> new PImage(10,10));
             image = loadImage(path);
             this.path = path;
         }
