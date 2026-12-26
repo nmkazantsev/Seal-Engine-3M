@@ -2,7 +2,6 @@ package com.seal.gl_engine;
 
 import static android.opengl.GLES20.GL_COLOR_BUFFER_BIT;
 import static android.opengl.GLES20.glClear;
-import static android.opengl.GLES20.glViewport;
 import static javax.microedition.khronos.opengles.GL10.GL_DEPTH_BUFFER_BIT;
 
 import android.opengl.GLSurfaceView.Renderer;
@@ -16,12 +15,10 @@ import javax.microedition.khronos.opengles.GL10;
 
 public class OpenGLRenderer implements Renderer {
 
-    private CoreRenderer coreRenderer;
-    private final Engine engine;
+    private final CoreRenderer coreRenderer;
 
     public OpenGLRenderer(float width, float height, Engine engine) {
         coreRenderer = new CoreRenderer(width, height, engine);
-        this.engine = engine;
     }
 
     @Override
@@ -32,10 +29,7 @@ public class OpenGLRenderer implements Renderer {
 
     @Override
     public void onSurfaceChanged(GL10 arg0, int width, int height) {
-        glViewport(0, 0, width, height);
-        Log.i("engine", "\n=========\n\nsurface changed, resolution " + String.valueOf(width) + " " + String.valueOf(height));
-        coreRenderer = new CoreRenderer(width, height, engine);
-        coreRenderer.onSurfaceCreated();
+        coreRenderer.onSurfaceChanged(width, height);
     }
 
 

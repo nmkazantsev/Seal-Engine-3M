@@ -33,7 +33,6 @@ public class Polygon implements VerticesSet {
 
     private final Function<List<Object>, PImage> redrawFunction;
     private VertexBuffer vertexBuffer;
-    private boolean vboCreated = false;
 
     private final GamePageClass gamePageClass;
 
@@ -213,14 +212,13 @@ public class Polygon implements VerticesSet {
     }
 
     private void bindData() {
-        if (!vboCreated) {
+        if (vertexBuffer == null) {
             vertexBuffer = new VertexBuffer(5, gamePageClass); //5 because 5 types of coordinates so we need 5 buffers
             vertexBuffer.setDynamicDraw(true);
         }
         Shader.getActiveShader().getAdaptor().bindData(new Face[]{face1, face2}, vertexBuffer, false); //reload always
-        vboCreated = true;
 
-        if (redrawNeeded){
+        if (redrawNeeded) {
             redrawNow();
             setRedrawNeeded(false);
         }
@@ -238,11 +236,12 @@ public class Polygon implements VerticesSet {
         gl.glUniform1i(Shader.getActiveShader().getAdaptor().getTextureLocation(), 0);
 
     }
-//    private void postToGl() {
+
+    //    private void postToGl() {
        /* if (redrawNeeded || !image.isLoaded()) {
             redrawNow();
         }*/
-        //wait for async loaders
+    //wait for async loaders
       /*  if(!image.isLoaded()){
             return;
         }
@@ -286,6 +285,10 @@ public class Polygon implements VerticesSet {
     @Override
     public void onRedrawSetup() {
         setRedrawNeeded(true);
+        if (vertexBuffer != null) {
+            vertexBuffer.discardAfterContextLoss();
+            vertexBuffer = null;
+        }
     }
 
     @Override
@@ -309,7 +312,6 @@ public class Polygon implements VerticesSet {
         this.image = redrawFunction.apply(redrawParams);
         image.setLoaded(true);
         setRedrawNeeded(false);*/
-        this.vboCreated = false;
         texture.redrawImage();
 
     }
@@ -327,6 +329,10 @@ public class Polygon implements VerticesSet {
     @Override
     public void delete() {
         texture.delete();
+        if (vertexBuffer != null) {
+            vertexBuffer.delete();
+            vertexBuffer = null;
+        }
     }
 
     public void redrawNow() {
