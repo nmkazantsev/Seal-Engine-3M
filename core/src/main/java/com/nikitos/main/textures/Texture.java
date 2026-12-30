@@ -8,15 +8,17 @@ import java.util.function.Function;
 
 
 public class Texture extends VRAMobject {
-    private int id;
+    protected int id;
     private boolean mipMap = false;
     private final Function<Void, PImage> reloadCallBack;
-    private boolean postToGlNeeded = true;
+    protected boolean postToGlNeeded = true;
     private PImage image;
 
-    public Texture(GamePageClass creator, Function<Void, PImage> reloadCallBack) {
-        this(creator, false, reloadCallBack);
-        redrawImage();
+    public Texture(GamePageClass creator, Function<Void, PImage> reloadCallBack, boolean mipMap, boolean loadInConstructor) {
+        this(creator, mipMap, reloadCallBack);
+        if(loadInConstructor) {
+            redrawImage();
+        }
     }
 
     public Texture(GamePageClass creator, boolean mipMap, Function<Void, PImage> reloadCallBack ) {
@@ -26,7 +28,7 @@ public class Texture extends VRAMobject {
         this.reloadCallBack = reloadCallBack;
     }
 
-    private void postToGl() {
+    protected void postToGl() {
         gl.texImage2D(glc.GL_TEXTURE_2D(), 0, glc.GL_RGBA(), image, glc.GL_UNSIGNED_BYTE(), 0);
         if (mipMap) {
             gl.glGenerateMipmap(glc.GL_TEXTURE_2D());
@@ -91,6 +93,7 @@ public class Texture extends VRAMobject {
         return textureIds[0];
     }
 
+    @Override
     public void reload() {
         if (id == 0) {
             return;

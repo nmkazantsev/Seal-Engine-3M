@@ -42,7 +42,7 @@ public class Polygon implements VerticesSet {
         glConst = CoreRenderer.engine.getPlatformBridge().getGLConstBridge();
         this.redrawFunction = redrawFunction;
         VerticesShapesManager.allShapes.add(new WeakReference<>(this));//добавить ссылку на Poligon
-        texture = new Texture(page, unused -> redrawFunction.apply(redrawParams));
+        texture = new Texture(page, true, unused -> redrawFunction.apply(redrawParams));
         for (int i = 0; i < paramSize; i++) {
             redrawParams.add("");
         }
