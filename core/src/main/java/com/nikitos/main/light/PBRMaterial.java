@@ -27,12 +27,7 @@ public class PBRMaterial {
     public float roughness = 0.7f;
     public float ambientOcclusion = 1f;
 
-    public boolean isNormalMapEnabled() {
-        return normalMapPath != null && !normalMapPath.isBlank();
-    }
-
-    public boolean[] bindTextures(GamePageClass page, GeneralPlatformBridge gl, GLConstBridge glc,
-                                  boolean shapeHasNormalMap) {
+    public boolean[] bindTextures(GamePageClass page, boolean shapeHasNormalMap) {
         String[] paths = {baseColorMapPath, normalMapPath, metallicMapPath, roughnessMapPath, ambientOcclusionMapPath};
         boolean[] enabled = new boolean[paths.length];
         // Texture creation clears unit 0, so resolve all maps before binding them.
@@ -45,7 +40,7 @@ public class PBRMaterial {
         }
         for (int i = 0; i < textures.length; i++) {
             if (textures[i] == null) {
-                enabled[i] = i == 0 || (i == 1 && shapeHasNormalMap);
+                enabled[i] = (i == 0) || (i == 1 && shapeHasNormalMap);
             } else {
                 textures[i].bind(i);
                 enabled[i] = true;

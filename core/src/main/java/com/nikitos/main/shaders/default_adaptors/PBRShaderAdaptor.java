@@ -27,7 +27,7 @@ public class PBRShaderAdaptor extends LightShaderAdaptor {
     }
 
     public void bindMaterial(PBRMaterial material, Shape shape) {
-        boolean[] enabled = material.bindTextures(shape.getCreator(), gl, glConstBridge, shape.hasNormalMap());
+        boolean[] enabled = material.bindTextures(shape.getCreator(), shape.hasNormalMap());
         for (int i = 0; i < enabled.length; i++) {
             gl.glUniform1i(mapEnabledLocations[i], enabled[i] ? 1 : 0);
         }

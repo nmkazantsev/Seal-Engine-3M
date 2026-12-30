@@ -232,7 +232,6 @@ public class Shape implements VerticesSet {
     }
 
 
-
     public void prepareAndDraw() {
         if (globalLoaded) {
             bindData();
