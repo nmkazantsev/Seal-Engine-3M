@@ -56,7 +56,7 @@ public class Shape implements VerticesSet {
 
         creator = page;
         VerticesShapesManager.allShapes.add(new WeakReference<>(this));//добавить ссылку на Poligon
-        texture = new Texture(page, unused -> loadImage(textureFileName), true, true);
+        texture = new Texture(page, unused -> loadImage(textureFileName), false, true);
 
         faces = preLoadedMesh.facesArr;
         object = (Obj) preLoadedMesh.object;

@@ -5,7 +5,7 @@ import static com.nikitos.utils.FileUtils.loadImage;
 
 public class NormalMap extends Texture {
     public NormalMap(GamePageClass creator, String filename) {
-        super(creator, unused -> loadImage(filename),true, true);
+        super(creator, unused -> loadImage(filename),false, true);
     }
 
     @Override

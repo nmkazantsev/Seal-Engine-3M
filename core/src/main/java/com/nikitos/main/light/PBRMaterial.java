@@ -54,7 +54,7 @@ public class PBRMaterial {
     private Texture texture(GamePageClass page, String path) {
         Texture map = maps.get(path);
         if (map == null || map.getId() == 0) {
-            map = new Texture(page, true, unused -> loadImage(path));
+            map = new Texture(page, false, unused -> loadImage(path));
             map.redrawImage();
             maps.put(path, map);
         }
