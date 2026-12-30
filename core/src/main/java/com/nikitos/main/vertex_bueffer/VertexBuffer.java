@@ -15,6 +15,7 @@ public class VertexBuffer extends VRAMobject {
     private final VertexBridge vertexBridge;
 
     private boolean dynamicDraw = false;
+    private boolean released;
 
     public VertexBuffer(int vboNum, GamePageClass creator) {
         super(creator);
@@ -57,10 +58,20 @@ public class VertexBuffer extends VRAMobject {
         return vbo[vboIndex];
     }
 
+    @Override
     public void delete() {
+        if (released) {
+            return;
+        }
         vertexBridge.glDeleteBuffers(vboNum, vbo, 0);
         int[] x = {vao};
         vertexBridge.glDeleteVertexArrays(1, x, 0);
+        released = true;
+    }
+
+    /** The owning GL context has been lost, so these names must no longer be deleted. */
+    public void discardAfterContextLoss() {
+        released = true;
     }
 
     @Override

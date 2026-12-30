@@ -19,6 +19,8 @@ public class FrameBuffer extends VRAMobject {
     protected int h;
     private final GeneralPlatformBridge gl;
     private final GLConstBridge glc;
+    private final int[] previousViewport = new int[4];
+    private boolean viewportSaved;
 
     private boolean vboCreated = false;
     private VertexBuffer vertexBuffer;
@@ -35,6 +37,7 @@ public class FrameBuffer extends VRAMobject {
 
     public void onRedrawSetup() {
         vboCreated = false;
+        viewportSaved = false;
         int[] frameBuffers = new int[1];
         int[] frameBufferTextures = new int[1];
         gl.glGenFramebuffers(1, frameBuffers, 0);
@@ -140,6 +143,28 @@ public class FrameBuffer extends VRAMobject {
         return texture;
     }
 
+    /** Resizes the color and depth storage while retaining the framebuffer and draw buffers.
+     * Must be called on the render thread with a current GL context.
+     */
+    public void resize(int width, int height) {
+        if (width <= 0 || height <= 0) {
+            throw new IllegalArgumentException("Framebuffer dimensions must be positive");
+        }
+        if (w == width && h == height) {
+            return;
+        }
+        gl.glActiveTexture(glc.GL_TEXTURE0());
+        gl.glBindTexture(glc.GL_TEXTURE_2D(), texture);
+        gl.glTexImage2D(glc.GL_TEXTURE_2D(), 0, glc.GL_RGBA16F(), width, height, 0,
+                glc.GL_RGBA(), glc.GL_FLOAT(), null);
+        gl.glBindTexture(glc.GL_TEXTURE_2D(), 0);
+        gl.bindRenderbuffer(glc.GL_RENDERBUFFER(), depth);
+        gl.renderbufferStorage(glc.GL_RENDERBUFFER(), glc.GL_DEPTH_COMPONENT32(), width, height);
+        gl.bindRenderbuffer(glc.GL_RENDERBUFFER(), 0);
+        w = width;
+        h = height;
+    }
+
     public void setH(int h) {
         this.h = h;
     }
@@ -168,13 +193,21 @@ public class FrameBuffer extends VRAMobject {
     }
 
     public void apply() {
+        if (!viewportSaved) {
+            gl.glGetViewport(previousViewport);
+            viewportSaved = true;
+        }
         gl.glBindFramebuffer(glc.GL_FRAMEBUFFER(), frameBuffer);
+        gl.glViewport(0, 0, w, h);
         gl.glClear(glc.GL_COLOR_BUFFER_BIT() | glc.GL_DEPTH_BUFFER_BIT());
     }
 
     public void connectDefaultFrameBuffer() {
-        // switch to the buffer
         gl.glBindFramebuffer(glc.GL_FRAMEBUFFER(), 0);
+        if (viewportSaved) {
+            gl.glViewport(previousViewport[0], previousViewport[1], previousViewport[2], previousViewport[3]);
+            viewportSaved = false;
+        }
         gl.glClear(glc.GL_COLOR_BUFFER_BIT() | glc.GL_DEPTH_BUFFER_BIT());
     }
 }

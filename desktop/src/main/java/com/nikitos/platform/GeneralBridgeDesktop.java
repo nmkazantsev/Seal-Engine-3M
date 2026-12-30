@@ -144,39 +144,29 @@ public class GeneralBridgeDesktop extends GeneralPlatformBridge {
         GL33.glDisable(mode);
     }
 
-    ByteBuffer buffer;
-
     @Override
     public void texImage2D(int target, int level, int internalFormat, PImage image, int type, int border) {
-
-        // Получаем raster Surface из PImageDesktop
-        Surface surface = ((Surface) image.getBitmap());
-
-        // Делаем snapshot immutable Image
-        Image snapshot = surface.makeImageSnapshot();
-
-        // Берём ByteBuffer с пикселями (RGBA, PREMUL)
-        ByteBuffer pixels = snapshot.peekPixels();
-        if (pixels == null) throw new RuntimeException("Failed to peek pixels");
-
-        // Создаём прямой буфер для OpenGL
-        buffer = ByteBuffer.allocateDirect(pixels.remaining());
-        buffer.put(pixels);
-        buffer.flip();
-
-        buffer.position(0);
-        // Загружаем в OpenGL
-        GL33.glTexImage2D(
-                target,
-                level,
-                GL33.GL_RGBA8,
-                snapshot.getWidth(),
-                snapshot.getHeight(),
-                border,
-                GL33.GL_RGBA,
-                GL33.GL_UNSIGNED_BYTE,
-                buffer
-        );
+        Surface surface = (Surface) image.getBitmap();
+        try (Image snapshot = surface.makeImageSnapshot()) {
+            ByteBuffer pixels = snapshot.peekPixels();
+            if (pixels == null) {
+                throw new RuntimeException("Failed to peek pixels");
+            }
+            ByteBuffer uploadBuffer = ByteBuffer.allocateDirect(pixels.remaining());
+            uploadBuffer.put(pixels);
+            uploadBuffer.flip();
+            GL33.glTexImage2D(
+                    target,
+                    level,
+                    GL33.GL_RGBA8,
+                    snapshot.getWidth(),
+                    snapshot.getHeight(),
+                    border,
+                    GL33.GL_RGBA,
+                    GL33.GL_UNSIGNED_BYTE,
+                    uploadBuffer
+            );
+        }
     }
 
     @Override
@@ -223,6 +213,16 @@ public class GeneralBridgeDesktop extends GeneralPlatformBridge {
     @Override
     public void glClear(int mask) {
         GL33.glClear(mask);
+    }
+
+    @Override
+    public void glGetViewport(int[] viewport) {
+        GL33.glGetIntegerv(GL33.GL_VIEWPORT, viewport);
+    }
+
+    @Override
+    public void glViewport(int x, int y, int width, int height) {
+        GL33.glViewport(x, y, width, height);
     }
 
     @Override

@@ -31,10 +31,8 @@ public class PointLight extends ShaderData {
 
     //always use before apply shader
     public void deleteLight() {
-        pointLights.remove(index);
-        for (int i = 0; i < pointLights.size(); i++) {
-            pointLights.get(i).get().index = i; //locations will be updated when apply shader
-        }
+        unregister();
+        delete();
     }
 
     @Override
@@ -64,6 +62,10 @@ public class PointLight extends ShaderData {
     @Override
     protected void delete() {
         pointLights.remove(thisRef);
+        for (int i = 0; i < pointLights.size(); i++) {
+            PointLight light = pointLights.get(i).get();
+            if (light != null) light.index = i;
+        }
     }
 }
 

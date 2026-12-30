@@ -28,7 +28,6 @@ public class CoreRenderer {
     public static final float MIN_SIMULATION_FPS = 30.0f;
     public static final float MAX_DT_MILLIS = 1000.0f / MIN_SIMULATION_FPS;
 
-    private boolean firstStart = true;
     public static Engine engine;
     private final PlatformBridge pf;
     private final GeneralPlatformBridge gl;
@@ -42,33 +41,31 @@ public class CoreRenderer {
         pf = engine.getPlatformBridge();
         gl = pf.getGeneralPlatformBridge();
         glc = pf.getGLConstBridge();
-        float x = Utils.getX();
-        float y = Utils.getY();
-        float kx;
-        float ky;
-        pf.print("init core renderer " + x + " " + y);
-        x = width;
-        y = height;
-        ky = y / 1280.0f;
-        kx = x / 720.0f;
-        if (x > y) {
-            kx = x / 1280.0f;
-            ky = y / 720.0f;
+        pf.print("init core renderer " + Utils.getX() + " " + Utils.getY());
+        updateSurfaceSize(width, height);
+    }
+
+    public void onSurfaceChanged(int width, int height) {
+        if (width <= 0 || height <= 0) {
+            return;
         }
-        Utils.setDim(x, y, kx, ky);
-        pf.log_i("engine", "x, y: " + x + " " + y);
+        gl.glViewport(0, 0, width, height);
+        updateSurfaceSize(width, height);
+    }
+
+    private void updateSurfaceSize(float width, float height) {
+        boolean landscape = width > height;
+        float kx = width / (landscape ? 1280.0f : 720.0f);
+        float ky = height / (landscape ? 720.0f : 1280.0f);
+        Utils.setDim(width, height, kx, ky);
+        pf.log_i("engine", "x, y: " + width + " " + height);
         pf.log_i("engine", "kx, ky: " + kx + " " + ky);
-        graphicsSetup(); //not sure if necessary but formally we have updated opengl context
         engine.onSurfaceChanged((int) width, (int) height);
     }
 
     public void onSurfaceCreated() {
         graphicsSetup();
-        //glClearColor(0f, 0f, 0f, 1f);
         gl.glEnable(glc.GL_DEPTH_TEST());
-        if (firstStart) {
-            firstStart = false;
-        }
     }
 
     private void graphicsSetup() {

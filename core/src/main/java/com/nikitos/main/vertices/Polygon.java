@@ -29,12 +29,10 @@ public class Polygon implements VerticesSet {
     private final Texture texture;
     protected boolean postToGlNeeded = true;
     protected boolean redrawNeeded = true;
-    public PImage image;
     public List<Object> redrawParams = new ArrayList<>();//change it in the way you like
 
     private final Function<List<Object>, PImage> redrawFunction;
     private VertexBuffer vertexBuffer;
-    private boolean vboCreated = false;
 
     private final GamePageClass gamePageClass;
 
@@ -44,12 +42,12 @@ public class Polygon implements VerticesSet {
         glConst = CoreRenderer.engine.getPlatformBridge().getGLConstBridge();
         this.redrawFunction = redrawFunction;
         VerticesShapesManager.allShapes.add(new WeakReference<>(this));//добавить ссылку на Poligon
-        texture = new Texture(page);
+        texture = new Texture(page, true, unused -> redrawFunction.apply(redrawParams));
         for (int i = 0; i < paramSize; i++) {
             redrawParams.add("");
         }
         this.saveMemory = saveMemory;
-        redrawNow();
+        // redrawNow();
         if (page == null) {
             creatorClassName = null;
         } else {
@@ -63,12 +61,11 @@ public class Polygon implements VerticesSet {
         glConst = CoreRenderer.engine.getPlatformBridge().getGLConstBridge();
         this.redrawFunction = redrawFunction;
         VerticesShapesManager.allShapes.add(new WeakReference<>(this));//добавить ссылку на Poligon
-        texture = new Texture(page, mipMap);
+        texture = new Texture(page, mipMap, unused -> redrawFunction.apply(redrawParams));
         for (int i = 0; i < paramSize; i++) {
             redrawParams.add("");
         }
         this.saveMemory = saveMemory;
-        redrawNow();
         if (page == null) {
             creatorClassName = null;
         } else {
@@ -214,40 +211,20 @@ public class Polygon implements VerticesSet {
     }
 
     private void bindData() {
-        if (!vboCreated) {
+        if (vertexBuffer == null) {
             vertexBuffer = new VertexBuffer(5, gamePageClass); //5 because 5 types of coordinates so we need 5 buffers
             vertexBuffer.setDynamicDraw(true);
         }
         Shader.getActiveShader().getAdaptor().bindData(new Face[]{face1, face2}, vertexBuffer, false); //reload always
-        vboCreated = true;
+
+        if (redrawNeeded) {
+            redrawNow();
+            setRedrawNeeded(false);
+        }
         // помещаем текстуру в target 2D юнита 0
-        gl.glActiveTexture(glConst.GL_TEXTURE0());
-        if (!postToGlNeeded) {
-            gl.glBindTexture(glConst.GL_TEXTURE_2D(), texture.getId());
-        }
-        if (postToGlNeeded) {
-            postToGl();
-        }
-        // юнит текстуры
+        texture.bind(0);
         gl.glUniform1i(Shader.getActiveShader().getAdaptor().getTextureLocation(), 0);
 
-    }
-
-    private void postToGl() {
-        if (redrawNeeded || !image.isLoaded()) {
-            redrawNow();
-        }
-        postToGlNeeded = false;
-        gl.glActiveTexture(glConst.GL_TEXTURE0());
-        gl.glBindTexture(glConst.GL_TEXTURE_2D(), texture.getId());
-        gl.texImage2D(glConst.GL_TEXTURE_2D(), 0, image, 0);
-        if (texture.hasMinMaps()) {
-            gl.glGenerateMipmap(glConst.GL_TEXTURE_2D());
-        }
-        if (saveMemory) {
-            image.delete();
-        }
-        // glBindTexture(GL_TEXTURE_2D, 0);
     }
 
     public void prepareAndDraw(PVector a, PVector b, PVector c) {
@@ -277,6 +254,10 @@ public class Polygon implements VerticesSet {
     @Override
     public void onRedrawSetup() {
         setRedrawNeeded(true);
+        if (vertexBuffer != null) {
+            vertexBuffer.discardAfterContextLoss();
+            vertexBuffer = null;
+        }
     }
 
     @Override
@@ -293,13 +274,7 @@ public class Polygon implements VerticesSet {
 
     @Override
     public void onRedraw() {
-        if (image != null) {
-            image.delete();
-        }
-        this.vboCreated = false;
-        this.image = redrawFunction.apply(redrawParams);
-        image.setLoaded(true);
-        setRedrawNeeded(false);
+        texture.redrawImage();
     }
 
     @Override
@@ -314,7 +289,11 @@ public class Polygon implements VerticesSet {
 
     @Override
     public void delete() {
-        image.delete();
+        texture.delete();
+        if (vertexBuffer != null) {
+            vertexBuffer.delete();
+            vertexBuffer = null;
+        }
     }
 
     public void redrawNow() {

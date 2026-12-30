@@ -6,6 +6,7 @@ import com.nikitos.platformBridge.ImgBridge;
 import com.nikitos.platformBridge.PlatformBridge;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.stream.Collectors;
@@ -38,8 +39,11 @@ public class FileUtils {
     }
 
     public static PImage loadImage(String fileName) {
-        InputStream inputStream = CoreRenderer.engine.getPlatformBridge().getAssetManager().load(fileName);
-        return loadImage(inputStream);
+        try (InputStream inputStream = CoreRenderer.engine.getPlatformBridge().getAssetManager().load(fileName)) {
+            return loadImage(inputStream);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to close image asset: " + fileName, e);
+        }
     }
     
 }

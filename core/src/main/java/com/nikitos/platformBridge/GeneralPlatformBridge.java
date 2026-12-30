@@ -57,6 +57,11 @@ public abstract class GeneralPlatformBridge {
 
     public abstract void glClear(int mask);
 
+    /** Writes the current viewport's x, y, width and height into the supplied array. */
+    public abstract void glGetViewport(int[] viewport);
+
+    public abstract void glViewport(int x, int y, int width, int height);
+
     public abstract void glGenFramebuffers(int num, int[] buffers, int offset);
 
     public abstract void glBindFramebuffer(int type, int id);
