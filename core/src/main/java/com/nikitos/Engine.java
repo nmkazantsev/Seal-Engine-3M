@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public class Engine {
     public static String getVersion() {
-        return "v3.5.3";
+        return "v3.5.4";
     }
 
     public float fps;
