@@ -224,6 +224,7 @@ public class Shape implements VerticesSet {
                 pbrMaterial = new PBRMaterial();
             }
             pbrAdaptor.bindMaterial(pbrMaterial, this);
+            //if not used albedo texture from pbr
             if (pbrMaterial.baseColorMapPath == null || pbrMaterial.baseColorMapPath.isBlank()) {
                 gl.glActiveTexture(glc.GL_TEXTURE0());
                 gl.glBindTexture(glc.GL_TEXTURE_2D(), texture.getId());

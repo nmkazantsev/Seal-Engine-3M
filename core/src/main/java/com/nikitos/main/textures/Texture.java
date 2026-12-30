@@ -29,11 +29,16 @@ public class Texture extends VRAMobject {
     }
 
     protected void postToGl() {
+        if(image==null){
+            redrawImage();
+        }
         gl.texImage2D(glc.GL_TEXTURE_2D(), 0, glc.GL_RGBA(), image, glc.GL_UNSIGNED_BYTE(), 0);
         if (mipMap) {
             gl.glGenerateMipmap(glc.GL_TEXTURE_2D());
         }
         postToGlNeeded = false;
+        image.delete();
+        image=null;
     }
 
     /**
