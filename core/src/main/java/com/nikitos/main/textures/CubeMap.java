@@ -85,6 +85,10 @@ public class CubeMap extends Texture {
 
         gl.texImage2D(glc.GL_TEXTURE_CUBE_MAP_NEGATIVE_Z(), 0, images[4], 0);
         gl.texImage2D(glc.GL_TEXTURE_CUBE_MAP_POSITIVE_Z(), 0, images[5], 0);
+
+        for (PImage image : images) {
+            image.delete();
+        }
     }
 
 }
