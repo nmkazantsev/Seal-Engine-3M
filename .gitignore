@@ -17,6 +17,7 @@ build/
 out/
 !**/src/main/**/out/
 !**/src/test/**/out/
+local.properties
 
 ### Eclipse ###
 .apt_generated
@@ -44,3 +45,4 @@ bin/
 .DS_Store
 /.codex
 /.idea/
+/local.properties
