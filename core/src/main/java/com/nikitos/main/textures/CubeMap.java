@@ -10,7 +10,7 @@ import static com.nikitos.utils.FileUtils.loadImage;
 public class CubeMap extends Texture {
     private PImage [] images;
     public CubeMap(GamePageClass creator, Function<Void, PImage> loadTextures) {
-        super(creator, loadTextures,true,false);
+        super(creator, loadTextures,false,false);
     }
 
     @Override
