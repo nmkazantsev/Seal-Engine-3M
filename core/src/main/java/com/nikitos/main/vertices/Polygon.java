@@ -66,7 +66,6 @@ public class Polygon implements VerticesSet {
             redrawParams.add("");
         }
         this.saveMemory = saveMemory;
-        //redrawNow();
         if (page == null) {
             creatorClassName = null;
         } else {
@@ -223,41 +222,11 @@ public class Polygon implements VerticesSet {
             setRedrawNeeded(false);
         }
         // помещаем текстуру в target 2D юнита 0
-       /* gl.glActiveTexture(glConst.GL_TEXTURE0());
-        if (!postToGlNeeded) {
-            gl.glBindTexture(glConst.GL_TEXTURE_2D(), texture.getId());
-        }
-        if (postToGlNeeded) {
-            postToGl();
-        }
-        // юнит текстуры
-        gl.glUniform1i(Shader.getActiveShader().getAdaptor().getTextureLocation(), 0);*/
         texture.bind(0);
         gl.glUniform1i(Shader.getActiveShader().getAdaptor().getTextureLocation(), 0);
 
     }
 
-    //    private void postToGl() {
-       /* if (redrawNeeded || !image.isLoaded()) {
-            redrawNow();
-        }*/
-    //wait for async loaders
-      /*  if(!image.isLoaded()){
-            return;
-        }
-        postToGlNeeded = false;
-        gl.glActiveTexture(glConst.GL_TEXTURE0());
-        gl.glBindTexture(glConst.GL_TEXTURE_2D(), texture.getId());
-        gl.texImage2D(glConst.GL_TEXTURE_2D(), 0, image, 0);
-        if (texture.hasMinMaps()) {
-            gl.glGenerateMipmap(glConst.GL_TEXTURE_2D());
-        }
-        if (saveMemory) {
-            image.delete();
-        }
-        // glBindTexture(GL_TEXTURE_2D, 0);
-    }
-*/
     public void prepareAndDraw(PVector a, PVector b, PVector c) {
         prepareData(a, b, c);
         bindData();
@@ -305,15 +274,7 @@ public class Polygon implements VerticesSet {
 
     @Override
     public void onRedraw() {
-       /* if (image != null) {
-            image.delete();
-        }
-
-        this.image = redrawFunction.apply(redrawParams);
-        image.setLoaded(true);
-        setRedrawNeeded(false);*/
         texture.redrawImage();
-
     }
 
     @Override

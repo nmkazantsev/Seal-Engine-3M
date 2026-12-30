@@ -181,14 +181,6 @@ public class Shape implements VerticesSet {
         return creator;
     }
 
-    /*private PImage loadTexture(Void v) {
-        if (normalMapFileName != null) {
-            normalImage = loadImage(normalMapFileName);
-        }
-        return loadImage(textureFileName);
-    }*/
-
-
     public void bindData() {
         var adaptor = Shader.getActiveShader().getAdaptor();
         // The light adaptor also needs tangents. Keep faces so switching from
